@@ -751,7 +751,8 @@ final class KawausoClient
      *   encryptedOrderRef?: string,
      *   merchantPubkeyHybrid?: string,
      *   merchantSigHybrid?: string,
-     *   nowUnix?: int
+     *   nowUnix?: int,
+     *   theme?: CheckoutTheme|array<string, mixed>
      * } $params
      * @return array{url: string, fragment: array<string, mixed>}
      */
@@ -790,6 +791,13 @@ final class KawausoClient
             'mode' => $mode,
             'expires_at_unix' => $nowUnix + $expiresInSecs,
         ];
+        if (isset($params['theme'])) {
+            $themeInput = $params['theme'];
+            if (!$themeInput instanceof CheckoutTheme && !is_array($themeInput)) {
+                throw new InvalidArgumentException('theme must be a CheckoutTheme instance or associative array.');
+            }
+            $fragment = array_merge($fragment, CheckoutTheme::toFragmentFields($themeInput));
+        }
         $encodedJson = json_encode($fragment, JSON_THROW_ON_ERROR);
         $b64u = rtrim(strtr(base64_encode($encodedJson), '+/', '-_'), '=');
 
